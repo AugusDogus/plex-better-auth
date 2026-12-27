@@ -20,7 +20,8 @@
     "directory": "packages/plugin"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "sideEffects": false,
@@ -37,6 +38,7 @@
   },
   "scripts": {
     "build": "tsdown",
+    "prepack": "bun run build && cp ../../README.md ../../CHANGELOG.md ../../LICENSE .",
     "test": "bun test --parallel",
     "typecheck": "tsc --noEmit"
   },

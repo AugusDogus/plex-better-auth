@@ -1,8 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "import", "react", "promise"],
-  "categories": { "correctness": "error", "suspicious": "error" },
-  "ignorePatterns": ["**/dist/**", "**/.next/**", "**/next-env.d.ts"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "ignorePatterns": ["**/dist/**", "**/.next/**", "**/next-env.d.ts", "scripts/package-app/**"],
   "rules": {
     "eqeqeq": "error",
     "no-console": "error",
@@ -18,5 +21,19 @@
     "typescript/no-unsafe-type-assertion": "error",
     "typescript/switch-exhaustiveness-check": "error",
     "react/react-in-jsx-scope": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/example/src/app/layout.tsx"],
+      "rules": {
+        "import/no-unassigned-import": "off"
+      }
+    },
+    {
+      "files": ["apps/example/src/lib/plex-servers.ts"],
+      "rules": {
+        "import/no-unassigned-import": "off"
+      }
+    }
+  ]
 }

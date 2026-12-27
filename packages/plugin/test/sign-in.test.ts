@@ -176,6 +176,15 @@ describe("accounts without an email", () => {
   });
 });
 
+test("managed users with an email can be refused with mapProfileToUser", async () => {
+  const app = await createApp({
+    plex: { mapProfileToUser: ({ restricted }) => (restricted ? { email: null } : {}) },
+  });
+  const managed = fakeAccount({ uuid: "kid-uuid", restricted: true });
+  expect(await app.browser().signIn(managed)).toBe("/login?error=email_not_found");
+  expect(await app.browser().signIn()).toBe("/dashboard");
+});
+
 describe("mapProfileToUser", () => {
   test("can fill additional user fields", async () => {
     const app = await createApp({
