@@ -1,0 +1,55 @@
+{
+  "name": "plex-better-auth",
+  "version": "0.1.0",
+  "description": "Sign in with Plex for Better Auth",
+  "keywords": [
+    "auth",
+    "authentication",
+    "better-auth",
+    "better-auth-plugin",
+    "plex",
+    "sign-in"
+  ],
+  "homepage": "https://github.com/AugusDogus/plex-better-auth#readme",
+  "bugs": "https://github.com/AugusDogus/plex-better-auth/issues",
+  "license": "MIT",
+  "author": "AugusDogus",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AugusDogus/plex-better-auth.git",
+    "directory": "packages/plugin"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "bun test --parallel",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "better-auth": "1.7.32",
+    "tsdown": "0.23.13",
+    "typescript": "7.1.2"
+  },
+  "peerDependencies": {
+    "better-auth": "^1.7.32"
+  }
+}
