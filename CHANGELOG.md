@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to `plex-better-auth` are listed here. The project follows
+[Semantic Versioning](https://semver.org). Before 1.0, minor versions can contain breaking changes.
+
+## 0.1.0
+
+First public release.
+
+- Sign in with Plex as a Better Auth social provider, using `signIn.social` and `linkSocial`.
+- Better Auth's own rules for account linking, sign-up, bans and token encryption.
+- `auth.api.getPlexAccessToken` reads a user's Plex token on the server. Browsers cannot.
+- Requires Better Auth 1.7.32 or newer.
