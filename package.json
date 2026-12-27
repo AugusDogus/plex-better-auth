@@ -9,7 +9,7 @@
   "type": "module",
   "scripts": {
     "build": "bun run --filter plex-better-auth build",
-    "check": "bun run lint && bun run format:check && bun run typecheck",
+    "check": "bun run build && bun run lint && bun run format:check && bun run typecheck",
     "dev": "bun run build && bun run --filter example dev",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
