@@ -53,15 +53,15 @@ export default async function Home({
       <Suspense
         fallback={<div className="skeleton" role="status" aria-label="Loading your Plex account" />}
       >
-        <Account userId={user.id} />
+        <Account />
       </Suspense>
       <SignOutButton />
     </section>
   );
 }
 
-async function Account({ userId }: { userId: string }) {
-  const account = await getPlexAccount(userId);
+async function Account() {
+  const account = await getPlexAccount();
   if (!account) return <p>Could not read your account from Plex. Reload the page to try again.</p>;
   return (
     <dl>

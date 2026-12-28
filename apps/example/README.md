@@ -24,4 +24,4 @@ over.
 | [`src/lib/auth.ts`](src/lib/auth.ts)                       | Setting up the plugin                  |
 | [`src/app/sign-in-button.tsx`](src/app/sign-in-button.tsx) | Starting a sign-in                     |
 | [`src/app/page.tsx`](src/app/page.tsx)                     | Showing sign-in errors and the session |
-| [`src/lib/plex-account.ts`](src/lib/plex-account.ts)       | Calling Plex with the user's token     |
+| [`src/lib/plex-account.ts`](src/lib/plex-account.ts)       | Calling Plex as the signed-in user     |
