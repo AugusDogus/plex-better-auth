@@ -3,6 +3,11 @@
 All notable changes to `plex-better-auth` are listed here. The project follows
 [Semantic Versioning](https://semver.org). Before 1.0, minor versions can contain breaking changes.
 
+## 0.1.1
+
+- New README with a demo, and separate guides for accounts, errors and security.
+- Raise the minimum `zod` version to 4.6.6, to match Better Auth 1.7.32.
+
 ## 0.1.0
 
 First public release.
