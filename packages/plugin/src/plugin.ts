@@ -1,5 +1,11 @@
 import type { AuthContext, BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthEndpoint,
+  createAuthMiddleware,
+  getSessionFromCtx,
+  isStateful,
+} from "better-auth/api";
 import { expireCookie, getAccountCookie } from "better-auth/cookies";
 import { makeSignature } from "better-auth/crypto";
 import { decryptOAuthToken } from "better-auth/oauth2";
@@ -7,7 +13,8 @@ import { z } from "zod";
 
 import { PLEX_ERROR_CODES } from "./error-codes";
 import type { PlexOptions } from "./options";
-import { createPlexApi } from "./plex-api";
+import { createPlexApi, type PlexClientInfo } from "./plex-api";
+import { createPlexConnection, type PlexConnection } from "./plex-connection";
 import { createPlexProvider, PLEX_PROVIDER_ID } from "./provider";
 
 const DEFAULT_REQUEST_TIMEOUT = 10_000;
@@ -40,24 +47,52 @@ export const plex = (options: PlexOptions) => {
     id: "plex",
 
     async init(ctx) {
-      const clientIdentifier = await resolveClientIdentifier(options, ctx);
-      const api = createPlexApi({
-        clientIdentifier,
-        product: options.product,
-        version: options.version,
-        platform: options.platform ?? "Web",
-        requestTimeout: options.requestTimeout ?? DEFAULT_REQUEST_TIMEOUT,
+      const client = await resolveClient(options, ctx);
+      const provider = createPlexProvider({
+        api: createPlexApi(client),
+        clientIdentifier: client.clientIdentifier,
+        logger: ctx.logger,
+        options,
       });
-      const provider = createPlexProvider({ api, clientIdentifier, logger: ctx.logger, options });
       return { context: { socialProviders: [provider, ...ctx.socialProviders] } };
     },
 
     endpoints: {
       /**
-       * Read a user's Plex token on the server. Resolves to `null` if they have not connected Plex.
+       * Call Plex as the signed-in user: `const plex = await auth.api.getPlex({ headers })`, then
+       * `await plex.fetch("/api/v2/user")`. Resolves to `null` if they are signed out or have not
+       * connected Plex.
        *
-       * It does not check who is asking, so take `userId` from a session you have verified. If the user
-       * has several Plex accounts, the one used last is returned unless you pass its `accountId`.
+       * If the user has several Plex accounts, the one used last is chosen unless you pass its
+       * `accountId`.
+       */
+      getPlex: createAuthEndpoint.serverOnly(
+        {
+          method: "GET",
+          requireHeaders: true,
+          query: z.object({ accountId: z.string().optional() }).optional(),
+        },
+        async (ctx): Promise<PlexConnection | null> => {
+          const session = await getSessionFromCtx(ctx, {
+            // Read the session from the database when there is one, so revoking it works at once.
+            disableCookieCache: isStateful(ctx),
+            // The caller has no way to pass a refreshed cookie on to the browser.
+            disableRefresh: true,
+          });
+          if (!session) return null;
+
+          const account = await findPlexAccount(ctx.context, session.user.id, ctx.query?.accountId);
+          return (
+            account && createPlexConnection(await resolveClient(options, ctx.context), account)
+          );
+        },
+      ),
+
+      /**
+       * Read a user's Plex token on the server, for work that has no signed-in user, such as background
+       * jobs. Otherwise use `getPlex`. Resolves to `null` if the user has not connected Plex.
+       *
+       * It does not check who is asking, so never take `userId` from a request.
        */
       getPlexAccessToken: createAuthEndpoint.serverOnly(
         {
@@ -66,18 +101,10 @@ export const plex = (options: PlexOptions) => {
         },
         async (ctx): Promise<PlexAccessToken | null> => {
           const { userId, accountId } = ctx.body;
-          const accounts = await ctx.context.internalAdapter.findAccounts(userId);
-          const [account] = accounts
-            .filter((candidate) => candidate.providerId === PLEX_PROVIDER_ID)
-            .filter((candidate) => !accountId || candidate.accountId === accountId)
-            .toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-          if (!account?.accessToken) return null;
-
-          return {
-            accessToken: await decryptOAuthToken(account.accessToken, ctx.context),
-            clientIdentifier: await resolveClientIdentifier(options, ctx.context),
-            accountId: account.accountId,
-          };
+          const account = await findPlexAccount(ctx.context, userId, accountId);
+          if (!account) return null;
+          const { clientIdentifier } = await resolveClient(options, ctx.context);
+          return { ...account, clientIdentifier };
         },
       ),
     },
@@ -138,6 +165,37 @@ export const plex = (options: PlexOptions) => {
     $ERROR_CODES: PLEX_ERROR_CODES,
   } satisfies BetterAuthPlugin;
 };
+
+/** The user's Plex account and its token: the one asked for, or else the one used last. */
+async function findPlexAccount(
+  ctx: AuthContext,
+  userId: string,
+  accountId: string | undefined,
+): Promise<{ accountId: string; accessToken: string } | null> {
+  const accounts = await ctx.internalAdapter.findAccounts(userId);
+  const [account] = accounts
+    .filter((candidate) => candidate.providerId === PLEX_PROVIDER_ID)
+    .filter((candidate) => !accountId || candidate.accountId === accountId)
+    .toSorted((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  if (!account?.accessToken) return null;
+  return {
+    accountId: account.accountId,
+    accessToken: await decryptOAuthToken(account.accessToken, ctx),
+  };
+}
+
+async function resolveClient(
+  options: PlexOptions,
+  ctx: Pick<AuthContext, "secret">,
+): Promise<PlexClientInfo> {
+  return {
+    clientIdentifier: await resolveClientIdentifier(options, ctx),
+    product: options.product,
+    version: options.version,
+    platform: options.platform ?? "Web",
+    requestTimeout: options.requestTimeout ?? DEFAULT_REQUEST_TIMEOUT,
+  };
+}
 
 /**
  * Plex needs an identifier that is unique to the app and the same on every server and restart. The

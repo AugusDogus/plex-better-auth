@@ -29,7 +29,7 @@ export function fakeAccount(overrides: Record<string, unknown> = {}): FakeAccoun
 type Pin = { id: number; code: string; clientIdentifier: string; token: string | null };
 
 type Route = "create-pin" | "check-pin" | "user";
-type Fault = "refuse" | "hang" | { status: number } | { body: string };
+type Fault = "refuse" | "hang" | { status: number } | { body: string } | { redirect: string };
 
 /**
  * A plex.tv lookalike. Requests to the real host are sent to it, and requests to any other host fail,
@@ -100,6 +100,7 @@ export class FakePlex {
       return new Response(null, { status: 504 });
     }
     if (fault && fault !== "refuse") {
+      if ("redirect" in fault) return Response.redirect(fault.redirect);
       return "status" in fault
         ? Response.json({ errors: [{ code: 1, message: "secret detail" }] }, fault)
         : new Response(fault.body);

@@ -70,25 +70,29 @@ export type PlexApi = {
   readProfile: (token: string) => Promise<PlexResult<PlexProfile>>;
 };
 
+/** The headers Plex expects on every request. */
+export function plexHeaders(client: PlexClientInfo, token?: string): Headers {
+  const headers = new Headers({
+    Accept: "application/json",
+    "X-Plex-Client-Identifier": client.clientIdentifier,
+    "X-Plex-Product": encodeHeader(client.product),
+    "X-Plex-Platform": encodeHeader(client.platform),
+  });
+  if (client.version) headers.set("X-Plex-Version", encodeHeader(client.version));
+  if (token) headers.set("X-Plex-Token", token);
+  return headers;
+}
+
 export function createPlexApi(client: PlexClientInfo): PlexApi {
   async function request<T>(
     path: string,
     schema: z.ZodType<T>,
     init: { method?: "POST"; token?: string } = {},
   ): Promise<PlexResult<T>> {
-    const headers = new Headers({
-      Accept: "application/json",
-      "X-Plex-Client-Identifier": client.clientIdentifier,
-      "X-Plex-Product": encodeHeader(client.product),
-      "X-Plex-Platform": encodeHeader(client.platform),
-    });
-    if (client.version) headers.set("X-Plex-Version", encodeHeader(client.version));
-    if (init.token) headers.set("X-Plex-Token", init.token);
-
     try {
       const response = await fetch(`${PLEX_API}${path}`, {
         method: init.method ?? "GET",
-        headers,
+        headers: plexHeaders(client, init.token),
         // The signal covers reading the body too.
         signal: AbortSignal.timeout(client.requestTimeout),
       });
