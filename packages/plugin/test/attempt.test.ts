@@ -127,7 +127,7 @@ describe.each(["database", "cookie"] as const)("the sign-in attempt (%s state)",
   test("is refused when the cookie is altered", async () => {
     const callback = await startAndApprove();
     for (const [name, value] of browser.cookies) {
-      browser.cookies.set(name, `${value.slice(0, 20)}x${value.slice(21)}`);
+      browser.cookies.set(name, changeLastCharacter(value.slice(0, 21)) + value.slice(21));
     }
     await expectRefused(
       app,
