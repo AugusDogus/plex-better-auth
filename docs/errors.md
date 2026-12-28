@@ -29,4 +29,8 @@ These arrive at `errorCallbackURL` as `?error=`. Your server log has more detail
 
 ## In the browser
 
-`PLEX_TOKEN_IS_SERVER_ONLY` means a page called `getAccessToken` for a Plex account. Call Plex from your server with `getPlexAccessToken` instead.
+`PLEX_TOKEN_IS_SERVER_ONLY` means a page called `getAccessToken` for a Plex account. [Call Plex from your server](calling-plex.md) instead.
+
+## On the server
+
+`plex.fetch only sends requests to Plex` means it was given a full URL on another site. Use a path such as `/api/v2/user`, or the global `fetch` if you meant to call something else.

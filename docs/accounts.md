@@ -24,7 +24,7 @@ await authClient.linkSocial({
 
 The Plex account must have the same email as the user. To allow a different one, set `account.accountLinking.allowDifferentEmails`.
 
-A user can link several Plex accounts. `getPlexAccessToken` returns the one used last. To pick another, pass its `accountId` along with `userId`.
+A user can link several Plex accounts. See [how to choose between them](calling-plex.md#users-with-several-plex-accounts).
 
 ## When the email already belongs to a user
 

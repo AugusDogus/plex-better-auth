@@ -6,6 +6,8 @@ A Plex token has no scopes. It gives full access to someone's Plex account and s
 
 Browsers can't read it. Better Auth normally lets a signed-in browser fetch its own provider tokens from `/get-access-token`, and the plugin blocks that for Plex. Tokens and PINs are never logged.
 
+On your server, `getPlex` works out the user from their session, so nobody can ask for someone else's account. The token isn't on the object it returns, and `plex.fetch` only sends it to `plex.tv` and its subdomains, without following redirects.
+
 Better Auth stores tokens in plain text by default. Turn on `account.encryptOAuthTokens` so a leaked database doesn't leak Plex accounts.
 
 ## The sign-in

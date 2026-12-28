@@ -12,7 +12,7 @@
   <p><sub>Play the demo in 4K: <a href="https://augusdogus.github.io/plex-better-auth/media/demo-light.mp4">light</a> · <a href="https://augusdogus.github.io/plex-better-auth/media/demo-dark.mp4">dark</a></sub></p>
 </div>
 
-People approve the sign-in on Plex and come back signed in to your app. Your server gets their Plex token, so it can list their servers, read their libraries, or do anything else Plex lets them do.
+People approve the sign-in on Plex and come back signed in to your app. Your server can then call Plex for them, to list their servers, read their watchlist, or do anything else Plex lets them do.
 
 ## Get started
 
@@ -49,28 +49,18 @@ Already have Better Auth running? There's no migration: the plugin uses the tabl
 
 ## Call Plex
 
-`getPlexAccessToken` returns a user's token on the server, or `null` if they haven't connected Plex.
+`getPlex` gives your server a `fetch` that's signed in to Plex as the current user.
 
 ```ts
-const session = await auth.api.getSession({ headers: request.headers });
-if (!session) return new Response(null, { status: 401 });
+const plex = await auth.api.getPlex({ headers: request.headers });
+if (!plex) return new Response("Plex is not connected", { status: 409 });
 
-const plexToken = await auth.api.getPlexAccessToken({ body: { userId: session.user.id } });
-if (!plexToken) return new Response("Plex is not connected", { status: 409 });
-
-const response = await fetch("https://clients.plex.tv/api/v2/resources", {
-  headers: {
-    Accept: "application/json",
-    "X-Plex-Token": plexToken.accessToken,
-    "X-Plex-Client-Identifier": plexToken.clientIdentifier,
-  },
-});
+const response = await plex.fetch("/api/v2/resources");
 ```
 
-> [!IMPORTANT]
-> It doesn't check who's asking. Take `userId` from the session, never from the request.
+It's `null` if they're signed out or haven't connected Plex. The token only ever goes to Plex: `plex.fetch` refuses other addresses.
 
-A 401 from Plex means the token was revoked. Ask the user to sign in with Plex again.
+A 401 from Plex means the user revoked your app. Ask them to sign in with Plex again.
 
 ## Options
 
@@ -90,6 +80,7 @@ A 401 from Plex means the token was revoked. Ask the user to sign in with Plex a
 
 ## Guides
 
+- [Calling Plex](https://github.com/AugusDogus/plex-better-auth/blob/main/docs/calling-plex.md): background jobs, media servers and users with several Plex accounts.
 - [Users and accounts](https://github.com/AugusDogus/plex-better-auth/blob/main/docs/accounts.md): link Plex to an existing user, save more of the profile, and let in Plex Home users without an email.
 - [Errors](https://github.com/AugusDogus/plex-better-auth/blob/main/docs/errors.md): what each `?error=` code means and how to fix it.
 - [Security](https://github.com/AugusDogus/plex-better-auth/blob/main/docs/security.md): where tokens are kept, how a sign-in is protected, and what the plugin can't prevent.
