@@ -35,17 +35,19 @@
     },
     "packages/plugin": {
       "name": "plex-better-auth",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "dependencies": {
         "zod": "^4.6.6",
       },
       "devDependencies": {
+        "@better-auth/core": "1.7.32",
         "@types/bun": "1.5.0",
         "better-auth": "1.7.32",
         "tsdown": "0.23.13",
         "typescript": "7.1.2",
       },
       "peerDependencies": {
+        "@better-auth/core": "^1.7.32",
         "better-auth": "^1.7.32",
       },
     },

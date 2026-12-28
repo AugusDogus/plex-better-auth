@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { version } from "../package.json";
 import { authParams, fakeAccount } from "./fake-plex";
 import { createApp, fakePlex, useFakePlex } from "./harness";
 
@@ -121,4 +122,13 @@ describe("the default client identifier", () => {
     expect(await identifierFor("other-secret-0123456789-0123456789-abc")).not.toBe(first);
     expect(first).not.toContain(secret);
   });
+});
+
+test("is registered with Better Auth, with its version", async () => {
+  const { auth } = await createApp();
+  const context = await auth.$context;
+  // Typed through the registry: without it, `endpoints` would not exist here.
+  const plugin = context.getPlugin("plex");
+  expect(plugin?.version).toBe(version);
+  expect(Object.keys(plugin?.endpoints ?? {})).toEqual(["getPlex", "getPlexAccessToken"]);
 });

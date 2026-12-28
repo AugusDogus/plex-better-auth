@@ -75,5 +75,7 @@ assert.equal(token?.accessToken, "plex-token");
 const connection: PlexConnection | null = await auth.api.getPlex({ headers });
 const profile = await connection?.fetch("/api/v2/user");
 assert.equal(profile?.status, 200);
+const plugin = (await auth.$context).getPlugin("plex");
+assert.ok(plugin?.version && plugin.endpoints.getPlex);
 globalThis.fetch = realFetch;
 process.stdout.write("Signed in with the packed plugin\n");

@@ -11,11 +11,21 @@ import { makeSignature } from "better-auth/crypto";
 import { decryptOAuthToken } from "better-auth/oauth2";
 import { z } from "zod";
 
+import { version } from "../package.json";
 import { PLEX_ERROR_CODES } from "./error-codes";
 import type { PlexOptions } from "./options";
 import { createPlexApi, type PlexClientInfo } from "./plex-api";
 import { createPlexConnection, type PlexConnection } from "./plex-connection";
 import { createPlexProvider, PLEX_PROVIDER_ID } from "./provider";
+
+// Lets Better Auth type `context.getPlugin("plex")`.
+declare module "@better-auth/core" {
+  // The type parameters have to match the original declaration.
+  // eslint-disable-next-line no-unused-vars
+  interface BetterAuthPluginRegistry<AuthOptions, Options> {
+    plex: { creator: typeof plex };
+  }
+}
 
 const DEFAULT_REQUEST_TIMEOUT = 10_000;
 
@@ -45,6 +55,7 @@ export type PlexAccessToken = {
 export const plex = (options: PlexOptions) => {
   return {
     id: "plex",
+    version,
 
     async init(ctx) {
       const client = await resolveClient(options, ctx);
