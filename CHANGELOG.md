@@ -3,6 +3,11 @@
 All notable changes to `plex-better-auth` are listed here. The project follows
 [Semantic Versioning](https://semver.org). Before 1.0, minor versions can contain breaking changes.
 
+## 0.2.0
+
+- Add `auth.api.getPlex({ headers })`, which returns a `fetch` signed in to Plex as the current user. It finds the user from their session, adds Plex's headers, and only sends the token to Plex.
+- `getPlexAccessToken` is unchanged. Use it for background jobs, where there is no signed-in user.
+
 ## 0.1.2
 
 - README demo is now a recording of a real sign-in. No code changes.
