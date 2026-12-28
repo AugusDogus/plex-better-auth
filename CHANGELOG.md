@@ -7,6 +7,7 @@ All notable changes to `plex-better-auth` are listed here. The project follows
 
 - Add `auth.api.getPlex({ headers })`, which returns a `fetch` signed in to Plex as the current user. It finds the user from their session, adds Plex's headers, and only sends the token to Plex.
 - `getPlexAccessToken` is unchanged. Use it for background jobs, where there is no signed-in user.
+- The plugin reports its version to Better Auth, and `context.getPlugin("plex")` is typed. This adds `@better-auth/core`, which Better Auth already includes, as a peer dependency.
 
 ## 0.1.2
 
