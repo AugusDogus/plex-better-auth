@@ -1,6 +1,6 @@
 {
   "name": "plex-better-auth",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Sign in with Plex for Better Auth",
   "keywords": [
     "auth",
