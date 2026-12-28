@@ -3,6 +3,10 @@
 All notable changes to `plex-better-auth` are listed here. The project follows
 [Semantic Versioning](https://semver.org). Before 1.0, minor versions can contain breaking changes.
 
+## 0.1.2
+
+- README demo is now a recording of a real sign-in. No code changes.
+
 ## 0.1.1
 
 - New README with a demo, and separate guides for accounts, errors and security.
