@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 
 import { auth } from "../lib/auth";
-import { getPlexServers } from "../lib/plex-servers";
+import { getPlexAccount } from "../lib/plex-account";
 import { SignInButton } from "./sign-in-button";
 import { SignOutButton } from "./sign-out-button";
 
@@ -28,7 +28,7 @@ export default async function Home({
     return (
       <section className="card">
         <h1>Sign in with Plex</h1>
-        <p>A small app that signs you in with Plex and lists your servers.</p>
+        <p>A small app that signs you in with Plex and shows your account.</p>
         {error ? (
           <p role="alert" className="error">
             {ERRORS.get(String(error)) ?? "Something went wrong. Please try again."}
@@ -46,32 +46,37 @@ export default async function Home({
         {user.image ? <img src={user.image} alt="" width={56} height={56} /> : null}
         <div>
           <h1>{user.name}</h1>
-          <p>{user.email}</p>
+          <p>Signed in with Plex</p>
         </div>
       </header>
-      <h2>Your Plex servers</h2>
-      <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading servers" />}>
-        <Servers userId={user.id} />
+      <h2>Your Plex account</h2>
+      <Suspense
+        fallback={<div className="skeleton" role="status" aria-label="Loading your Plex account" />}
+      >
+        <Account userId={user.id} />
       </Suspense>
       <SignOutButton />
     </section>
   );
 }
 
-async function Servers({ userId }: { userId: string }) {
-  const servers = await getPlexServers(userId);
-  if (!servers) return <p>Could not get your servers from Plex. Reload the page to try again.</p>;
-  if (servers.length === 0) return <p>This Plex account has no servers.</p>;
+async function Account({ userId }: { userId: string }) {
+  const account = await getPlexAccount(userId);
+  if (!account) return <p>Could not read your account from Plex. Reload the page to try again.</p>;
   return (
-    <ul>
-      {servers.map(({ name, owned, presence }) => (
-        <li key={name}>
-          <span>{name}</span>
-          <small>
-            {owned ? "Yours" : "Shared with you"}, {presence ? "online" : "offline"}
-          </small>
-        </li>
-      ))}
-    </ul>
+    <dl>
+      <div>
+        <dt>Username</dt>
+        <dd>{account.username}</dd>
+      </div>
+      <div>
+        <dt>Member since</dt>
+        <dd>{new Date(account.joinedAt * 1000).getUTCFullYear()}</dd>
+      </div>
+      <div>
+        <dt>Plex Pass</dt>
+        <dd>{account.subscription.active ? "Active" : "Not subscribed"}</dd>
+      </div>
+    </dl>
   );
 }

@@ -47,8 +47,7 @@ h2 {
   font-size: 1rem;
 }
 
-p,
-small {
+p {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -67,17 +66,17 @@ small {
   border-radius: 50%;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
-}
-
-li {
+dl > div {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.625rem 0;
   border-top: 1px solid var(--line);
+}
+
+dd {
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 button {
@@ -121,7 +120,7 @@ button:focus-visible {
 }
 
 .skeleton {
-  height: 2.75rem;
+  height: 8.3125rem;
   border-radius: 0.625rem;
   background: var(--line);
   animation: pulse 1.2s ease-in-out infinite alternate;

@@ -30,7 +30,7 @@
       }
     },
     {
-      "files": ["apps/example/src/lib/plex-servers.ts"],
+      "files": ["apps/example/src/lib/plex-account.ts"],
       "rules": {
         "import/no-unassigned-import": "off"
       }
