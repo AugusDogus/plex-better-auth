@@ -14,12 +14,14 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint --type-aware --deny-warnings .",
+    "release": "bumpp packages/plugin/package.json --git-check --execute scripts/release-notes.sh",
     "test": "bun run --filter plex-better-auth test",
     "test:package": "bash scripts/test-package.sh",
     "typecheck": "bun run --filter '*' typecheck"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",
+    "bumpp": "12.3.0",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",

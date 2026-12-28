@@ -38,12 +38,7 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match package version $version" >&2
             exit 1
           fi
-          awk -v heading="## $version" 'index($0, "## ") == 1 { on = index($0 " ", heading " ") == 1; next } on' \
-            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          if ! grep -q . "$RUNNER_TEMP/notes.md"; then
-            echo "CHANGELOG.md has no notes under '## $version'" >&2
-            exit 1
-          fi
+          scripts/release-notes.sh > "$RUNNER_TEMP/notes.md"
       # npm signs in with this workflow's identity and adds provenance, so there is no token to store.
       - run: npm publish
         working-directory: packages/plugin

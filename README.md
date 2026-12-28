@@ -279,8 +279,9 @@ bun run test:package  # install the packed plugin into a new app
 bun run dev           # run the example app, see its README first
 ```
 
-To release, update the version in `packages/plugin/package.json` and `CHANGELOG.md`, then push a tag such
-as `v0.2.0`. GitHub Actions publishes it to npm.
+To release, add notes to `CHANGELOG.md` under a heading with the new version, such as `## 0.2.0`, and commit
+them. Then run `bun run release` and choose that version. It updates the package, commits, tags and pushes,
+and GitHub Actions publishes the tag to npm.
 
 ## License
 
