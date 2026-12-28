@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/AugusDogus/plex-better-auth/main/docs/media/icon.svg" alt="" width="88" height="88">
+  <img src="https://raw.githubusercontent.com/AugusDogus/plex-better-auth/main/docs/media/icon.svg" alt="" width="88">
   <h1>plex-better-auth</h1>
   <p>Sign in with <a href="https://www.plex.tv">Plex</a> for <a href="https://better-auth.com">Better Auth</a>.</p>
   <p><a href="#get-started">Get started</a> · <a href="#call-plex">Call Plex</a> · <a href="#options">Options</a> · <a href="https://github.com/AugusDogus/plex-better-auth/tree/main/apps/example">Example app</a></p>
