@@ -3,10 +3,13 @@
   <h1>plex-better-auth</h1>
   <p>Sign in with <a href="https://www.plex.tv">Plex</a> for <a href="https://better-auth.com">Better Auth</a>.</p>
   <p><a href="#get-started">Get started</a> · <a href="#call-plex">Call Plex</a> · <a href="#options">Options</a> · <a href="https://github.com/AugusDogus/plex-better-auth/tree/main/apps/example">Example app</a></p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AugusDogus/plex-better-auth/main/docs/media/demo-dark.webp">
-    <img src="https://raw.githubusercontent.com/AugusDogus/plex-better-auth/main/docs/media/demo-light.webp" width="960" alt="Demo: someone clicks Continue with Plex in the example app, approves the sign-in on app.plex.tv, and comes back signed in with a list of their Plex servers.">
-  </picture>
+  <a href="https://augusdogus.github.io/plex-better-auth/media/demo-light.mp4">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AugusDogus/plex-better-auth/main/docs/media/demo-dark.avif">
+      <img src="https://raw.githubusercontent.com/AugusDogus/plex-better-auth/main/docs/media/demo-light.avif" width="960" alt="Demo: Augie clicks Continue with Plex in the example app, approves the sign-in on app.plex.tv, and comes back signed in, with their Plex username and Plex Pass status on the page. Play the video.">
+    </picture>
+  </a>
+  <p><sub>Play the demo in 4K: <a href="https://augusdogus.github.io/plex-better-auth/media/demo-light.mp4">light</a> · <a href="https://augusdogus.github.io/plex-better-auth/media/demo-dark.mp4">dark</a></sub></p>
 </div>
 
 People approve the sign-in on Plex and come back signed in to your app. Your server gets their Plex token, so it can list their servers, read their libraries, or do anything else Plex lets them do.
